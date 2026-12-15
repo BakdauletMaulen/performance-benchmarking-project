@@ -1,4 +1,4 @@
-# Quantitative Benchmark Analysis of Data Processing Pipelines
+# Performance Benchmarking of Data Processing Algorithms
 
 ## Research Metadata
 
@@ -8,15 +8,15 @@
 
 ## Abstract
 
-This project presents an empirical benchmarking framework designed to evaluate the performance of data processing algorithms.
+This project presents an empirical benchmarking framework for comparing two Pandas data aggregation methods. The experiment evaluates execution latency, throughput, memory usage, and error rate.
 
-The main objective is to compare a baseline data processing method with an optimized method using execution latency, throughput, memory usage, and error rate.
+A synthetic dataset containing 10,000 transaction records was generated using a reproducible Python script. Both methods were tested using 100 evaluation runs, with 5 warm-up runs per method.
 
-The experiment includes warm-up measurements and evaluation measurements to ensure more reliable performance analysis.
+The results show that the optimized method achieved approximately 1.41x speedup and reduced median latency by 29.2% compared with the baseline method.
 
 ## Research Question
 
-To what extent do localized algorithmic optimizations reduce data aggregation latency without breaching hardware memory and processing safety thresholds?
+To what extent can an optimized Pandas aggregation method reduce execution latency compared with a baseline implementation while maintaining reliable processing performance?
 
 ## Project Structure
 
@@ -32,7 +32,8 @@ performance-benchmarking-project/
 │   ├── processed/
 │   │   └── metrics_summary.csv
 │   └── sample/
-│       └── test_data.csv
+│       ├── test_data.csv
+│       └── test_data_10000.csv
 │
 ├── docs/
 │   └── domain_model.md
@@ -42,14 +43,13 @@ performance-benchmarking-project/
 │
 ├── reports/
 │   └── figures/
-│       ├── fig1_latency_comparison.png
-│       ├── fig1_latency_comparison.pdf
 │       ├── fig1_latency_vs_load.png
 │       ├── fig1_latency_vs_load.pdf
-│       ├── fig2_latency_distribution.png
-│       └── fig2_latency_distribution.pdf
+│       ├── fig2_distribution_boxplot.png
+│       └── fig2_distribution_boxplot.pdf
 │
 ├── src/
+│   ├── generate_dataset.py
 │   ├── benchmark.py
 │   ├── process_data.py
 │   └── visualize.py
@@ -63,15 +63,28 @@ performance-benchmarking-project/
 
 ## Experimental Methodology
 
-The experiment compares two data processing methods:
+The experiment compares two data aggregation implementations:
 
-1. **Baseline Method** – the original data processing implementation using Pandas groupby and concat.
-2. **Optimized Method** – the improved implementation using Pandas groupby with aggregation.
+1. **Baseline Method:** Uses Pandas `groupby()` with separate aggregation operations followed by `concat()`.
+2. **Optimized Method:** Uses Pandas `groupby()` with the `.agg()` function to calculate multiple statistics in one operation.
+
+### Dataset
+
+The experiment uses a synthetic transaction dataset generated with Python and NumPy.
+
+- Number of records: 10,000
+- Number of columns: 5
+- Grouping variable: `category`
+- Numerical variable: `transaction_amount`
+- Random seed: 42
+
+The dataset is generated locally using `src/generate_dataset.py`. This makes the experiment reproducible without relying on external datasets or personal information.
 
 ### Experimental Configuration
 
 | Parameter | Value |
-|---|---|
+|---|---:|
+| Dataset size | 10,000 rows |
 | Total measurements | 210 |
 | Warm-up measurements | 10 |
 | Evaluation measurements | 200 |
@@ -81,65 +94,61 @@ The experiment compares two data processing methods:
 | Confidence level | 95% |
 | Random seed | 42 |
 
-Warm-up measurements are excluded from the final statistical analysis.
-
-Only successful evaluation measurements are used for latency, throughput, and memory calculations.
+Warm-up measurements are excluded from the final statistical analysis. Only successful evaluation measurements are used to calculate the performance metrics.
 
 ## Performance Metrics
 
-The following performance metrics are used:
-
 - **Latency (ms):** Time required to complete one benchmark execution.
-- **Throughput (RPS):** Number of processing operations per second.
-- **Memory Usage (MB):** Average peak memory usage.
+- **Throughput (RPS):** Number of dataset rows processed per second, based on the measured execution time.
+- **Memory Usage (MB):** Average peak memory usage during execution.
 - **Error Rate (%):** Percentage of failed benchmark executions.
 - **Speedup:** Ratio of baseline median latency to optimized median latency.
 - **95% Confidence Interval:** Bootstrap confidence interval for median latency.
 
-## Results & Discussion
+## Results and Discussion
 
 ### 1. Statistical Summary
 
-The following table presents the experimental results obtained from 200 successful evaluation measurements.
+The following table presents the results from 200 successful evaluation measurements.
 
 | Metric | Baseline Method | Optimized Method |
 |---|---:|---:|
 | Observations | 100 | 100 |
-| Mean Latency (ms) | 2.632 | 2.082 |
-| Median Latency (ms) | 2.571 | 1.995 |
-| Standard Deviation (ms) | 0.350 | 0.256 |
-| P95 Latency (ms) | 3.226 | 2.436 |
-| P99 Latency (ms) | 3.800 | 3.261 |
-| Throughput (RPS) | 3086.250 | 3883.861 |
-| Memory Usage (MB) | 0.015 | 0.012 |
+| Mean Latency (ms) | 27.8077 | 14.0712 |
+| Median Latency (ms) | 19.2072 | 13.5916 |
+| Standard Deviation (ms) | 24.9983 | 2.8021 |
+| P95 Latency (ms) | 83.9661 | 18.0748 |
+| P99 Latency (ms) | 118.5105 | 25.5659 |
+| Throughput (RPS) | 482,709.1973 | 733,895.1429 |
+| Memory Usage (MB) | 0.4082 | 0.4097 |
 | Error Rate (%) | 0.0 | 0.0 |
 
-### 2. Latency Comparison with 95% Confidence Interval
+### 2. Latency Comparison and Confidence Interval
 
-The median latency was compared using bootstrap resampling with 2,000 iterations.
+The median latency was evaluated using bootstrap resampling with 2,000 iterations.
 
 | Method | Median (ms) | 95% Confidence Interval |
 |---|---:|---:|
-| Baseline | 2.571 | [2.490, 2.631] |
-| Optimized | 1.995 | [1.966, 2.016] |
+| Baseline | 19.2072 | [17.9303, 20.7069] |
+| Optimized | 13.5916 | [13.2659, 13.8229] |
 
-**Latency Comparison Figures:**
+**Latency Comparison Figure:**
 
-- [Open Latency Comparison Plot (PNG)](reports/figures/fig1_latency_comparison.png)
-- [Open Latency Comparison Plot (PDF)](reports/figures/fig1_latency_comparison.pdf)
+- [Open Latency vs Load Plot (PNG)](reports/figures/fig1_latency_vs_load.png)
+- [Open Latency vs Load Plot (PDF)](reports/figures/fig1_latency_vs_load.pdf)
 
 The optimized method achieved a lower median execution latency than the baseline method.
 
 ### 3. Latency Distribution
 
-The boxplot illustrates the distribution of execution latency across successful evaluation measurements.
+The boxplot illustrates the distribution of execution latency across the successful evaluation measurements.
 
 **Latency Distribution Figures:**
 
-- [Open Latency Distribution Plot (PNG)](reports/figures/fig2_latency_distribution.png)
-- [Open Latency Distribution Plot (PDF)](reports/figures/fig2_latency_distribution.pdf)
+- [Open Latency Distribution Plot (PNG)](reports/figures/fig2_distribution_boxplot.png)
+- [Open Latency Distribution Plot (PDF)](reports/figures/fig2_distribution_boxplot.pdf)
 
-The optimized method demonstrates a lower median latency and a narrower interquartile range, indicating more consistent execution times in this experiment.
+The optimized method demonstrates a lower median latency and a narrower distribution, indicating more consistent execution times in this experiment.
 
 ### 4. Performance Improvement
 
@@ -148,33 +157,49 @@ Speedup is calculated using median latency:
 ```text
 Speedup = Baseline Median Latency / Optimized Median Latency
 
-Speedup = 2.571 / 1.995
+Speedup = 19.2072 / 13.5916
 
-Speedup = 1.2886 ≈ 1.29x
+Speedup ≈ 1.4132 ≈ 1.41x
 ```
 
-The optimized method achieved approximately **1.29x speedup** compared with the baseline method.
+The optimized method achieved approximately **1.41x speedup**.
 
-The median latency reduction is approximately **22.4%**.
+The median latency reduction is:
 
-Throughput increased from 3086.250 RPS to 3883.861 RPS, while average memory usage decreased from 0.015 MB to 0.012 MB.
+```text
+Reduction = ((19.2072 - 13.5916) / 19.2072) × 100
 
-Both methods recorded a 0% observed error rate during the evaluation measurements.
+Reduction ≈ 29.2%
+```
+
+Throughput increased from approximately 482,709 to 733,895 RPS. Average memory usage remained nearly unchanged, while both methods recorded a 0% observed error rate.
+
+Throughput values represent the measured in-memory processing operation and should not be interpreted as production web-server request capacity.
 
 ### 5. Research Conclusion
 
-The experimental results indicate that the optimized data processing method outperformed the baseline implementation under the tested conditions.
+The experimental results indicate that the optimized Pandas aggregation method outperformed the baseline implementation under the tested conditions.
 
 The optimized method demonstrated:
 
-- Lower median execution latency.
-- Higher processing throughput.
-- Lower average memory usage.
+- Approximately 1.41x speedup.
+- 29.2% lower median latency.
+- Higher measured throughput.
+- Similar average memory usage.
 - A 0% observed error rate.
 
-These findings support the effectiveness of the implemented optimization in this experiment.
+These findings support the effectiveness of combining aggregation operations using Pandas `.agg()` for this particular dataset and experimental environment.
 
-However, the results are limited to the current dataset and hardware environment. Further experiments with larger datasets and different hardware configurations would be useful to validate the findings.
+### 6. Limitations
+
+The experiment has several limitations:
+
+- The dataset is synthetic rather than collected from a real production system.
+- Results may vary depending on hardware and software environments.
+- The experiment focuses on one dataset size and one aggregation task.
+- Memory usage differences between the methods were very small.
+
+Future research could evaluate larger datasets, additional aggregation methods, and different hardware configurations.
 
 ## Reproducibility
 
@@ -186,33 +211,45 @@ Install the required dependencies:
 pip install -r requirements.txt
 ```
 
-### Step 1: Run Benchmark
+### Step 1: Generate the Dataset
+
+```bash
+python src/generate_dataset.py
+```
+
+The script generates a reproducible synthetic dataset containing 10,000 transaction records.
+
+### Step 2: Run the Benchmark
 
 ```bash
 python src/benchmark.py
 ```
 
-### Step 2: Process Benchmark Data
+This executes both methods and saves raw measurements to `data/raw/test_run.jsonl`.
+
+### Step 3: Process Benchmark Data
 
 ```bash
 python src/process_data.py
 ```
 
-### Step 3: Generate Visualizations
+This calculates statistical metrics and saves the summary to `data/processed/metrics_summary.csv`.
+
+### Step 4: Generate Visualizations
 
 ```bash
 python src/visualize.py
 ```
 
-### Step 4: Data Analysis
+This generates the benchmark figures in `reports/figures/`.
+
+### Step 5: Data Analysis
 
 Open and run the following Jupyter Notebook:
 
 ```text
 notebooks/01_data_analysis.ipynb
 ```
-
-The notebook performs statistical analysis and generates the corresponding figures.
 
 ## Technologies Used
 
@@ -224,10 +261,6 @@ The notebook performs statistical analysis and generates the corresponding figur
 - Jupyter Notebook
 - JSONL
 - CSV
-
-## License
-
-This project is distributed under the MIT License.
 
 ## System Requirements
 
@@ -242,6 +275,7 @@ Clone the repository:
 
 ```bash
 git clone https://github.com/BakdauletMaulen/performance-benchmarking-project.git
+
 cd performance-benchmarking-project
 ```
 
@@ -251,26 +285,23 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Run the benchmark:
+Run the complete experiment in the following order:
 
 ```bash
+python src/generate_dataset.py
 python src/benchmark.py
-```
-
-Process benchmark data:
-
-```bash
 python src/process_data.py
-```
-
-Generate visualizations:
-
-```bash
 python src/visualize.py
 ```
 
-For statistical analysis, open `notebooks/01_data_analysis.ipynb` in Jupyter Notebook and run all cells.
+For additional statistical analysis, open `notebooks/01_data_analysis.ipynb` in Jupyter Notebook.
+
+## License
+
+This project is distributed under the MIT License.
 
 ## Citation
 
-Maulen, B. (2026). *Performance Benchmarking of Data Processing Algorithms*. GitHub repository: https://github.com/BakdauletMaulen/performance-benchmarking-project
+Maulen, B. (2026). *Performance Benchmarking of Data Processing Algorithms*. GitHub repository:
+
+https://github.com/BakdauletMaulen/performance-benchmarking-project
