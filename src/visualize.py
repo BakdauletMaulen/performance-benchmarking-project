@@ -26,6 +26,7 @@ def generate_plots(summary_csv_path, raw_jsonl_path, output_dir):
     ].copy()
 
     output_dir = Path(output_dir)
+
     output_dir.mkdir(parents=True, exist_ok=True)
 
     methods = summary["method"].tolist()
@@ -64,7 +65,10 @@ def generate_plots(summary_csv_path, raw_jsonl_path, output_dir):
     ax.set_xticks(list(x_positions))
     ax.set_xticklabels(methods)
 
-    ax.set_title("Execution Latency Comparison with 95% CI")
+    ax.set_title(
+        "Execution Latency Comparison with 95% CI"
+    )
+
     ax.set_xlabel("Processing Method")
     ax.set_ylabel("Latency (ms)")
 
@@ -104,7 +108,10 @@ def generate_plots(summary_csv_path, raw_jsonl_path, output_dir):
         ax=ax
     )
 
-    ax.set_title("Latency Distribution by Processing Method")
+    ax.set_title(
+        "Latency Distribution by Processing Method"
+    )
+
     ax.set_xlabel("Processing Method")
     ax.set_ylabel("Latency (ms)")
 
