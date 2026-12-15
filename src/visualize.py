@@ -97,7 +97,7 @@ def generate_plots(summary_csv_path, raw_jsonl_path, output_dir):
         x="method",
         y="latency_ms",
         hue="method",
-        palette=PALETTE,
+        palette=PALETTE[:2],
         dodge=False,
         showfliers=True,
         legend=False,
