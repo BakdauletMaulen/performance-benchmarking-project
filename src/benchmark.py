@@ -1,5 +1,4 @@
 
-import os
 import json
 import time
 import tracemalloc
@@ -37,6 +36,28 @@ def optimized_method(df, category, metric):
     )
 
     return result.reset_index()
+
+
+def test_output_equivalence(df, category, metric):
+
+    baseline_result = baseline_method(
+        df, category, metric
+    )
+
+    optimized_result = optimized_method(
+        df, category, metric
+    )
+
+    pd.testing.assert_frame_equal(
+        baseline_result,
+        optimized_result,
+        check_dtype=False,
+        check_exact=False,
+        rtol=1e-9,
+        atol=1e-9
+    )
+
+    print("PASS: Both methods produce equivalent outputs.")
 
 
 def run_single(method, df, category, metric, phase):
@@ -105,6 +126,13 @@ def run_benchmark():
         optimized_method
     ]
 
+    # Check functional equivalence before benchmarking
+    print("Checking output equivalence...")
+
+    test_output_equivalence(
+        df, category, metric
+    )
+
     output_path = ROOT / "data" / "raw" / "test_run.jsonl"
 
     output_path.parent.mkdir(
@@ -126,8 +154,6 @@ def run_benchmark():
             all_records.append(record)
 
     # Evaluation runs
-    evaluation_results = {}
-
     for method in methods:
 
         for _ in range(iterations):
@@ -138,18 +164,16 @@ def run_benchmark():
 
             all_records.append(record)
 
-            if record["success"]:
-                evaluation_results[method.__name__] = result
+    # Check whether all benchmark executions succeeded
+    failed_runs = [
+        record for record in all_records
+        if not record["success"]
+    ]
 
-    # Check whether both methods produce the same result
-    pd.testing.assert_frame_equal(
-        evaluation_results["baseline_method"],
-        evaluation_results["optimized_method"],
-        check_dtype=False,
-        check_exact=False,
-        rtol=1e-9,
-        atol=1e-9
-    )
+    if failed_runs:
+        raise RuntimeError(
+            f"Benchmark stopped: {len(failed_runs)} executions failed."
+        )
 
     # Save all measurements in JSONL format
     with open(output_path, "w", encoding="utf-8") as file:
