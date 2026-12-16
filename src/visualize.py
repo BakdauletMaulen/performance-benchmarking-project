@@ -10,7 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 sns.set_theme(style="whitegrid")
 
-PALETTE = sns.color_palette("colorblind")
+PALETTE = sns.color_palette("colorblind", 2)
+
+METHOD_LABELS = {
+    "baseline_method": "Baseline",
+    "optimized_method": "Optimized"
+}
 
 
 def generate_plots(summary_csv_path, raw_jsonl_path, output_dir):
@@ -26,13 +31,21 @@ def generate_plots(summary_csv_path, raw_jsonl_path, output_dir):
     ].copy()
 
     output_dir = Path(output_dir)
-
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    methods = summary["method"].tolist()
+    # Use readable method labels
+    summary["method_label"] = summary["method"].map(
+        METHOD_LABELS
+    ).fillna(summary["method"])
+
+    raw["method_label"] = raw["method"].map(
+        METHOD_LABELS
+    ).fillna(raw["method"])
+
+    methods = summary["method_label"].tolist()
 
     # -----------------------------------
-    # FIGURE 1: Latency comparison with 95% CI
+    # FIGURE 1: Median Latency with 95% CI
     # -----------------------------------
 
     fig, ax = plt.subplots(figsize=(8, 6))
@@ -66,11 +79,11 @@ def generate_plots(summary_csv_path, raw_jsonl_path, output_dir):
     ax.set_xticklabels(methods)
 
     ax.set_title(
-        "Execution Latency Comparison with 95% CI"
+        "Median Execution Latency with 95% Confidence Interval"
     )
 
     ax.set_xlabel("Processing Method")
-    ax.set_ylabel("Latency (ms)")
+    ax.set_ylabel("Median Latency (ms)")
 
     ax.grid(True, linestyle="--", alpha=0.5)
 
@@ -98,10 +111,15 @@ def generate_plots(summary_csv_path, raw_jsonl_path, output_dir):
 
     sns.boxplot(
         data=raw,
-        x="method",
+        x="method_label",
         y="latency_ms",
-        hue="method",
-        palette=PALETTE[:2],
+        hue="method_label",
+        order=["Baseline", "Optimized"],
+        hue_order=["Baseline", "Optimized"],
+        palette={
+            "Baseline": PALETTE[0],
+            "Optimized": PALETTE[1]
+        },
         dodge=False,
         showfliers=True,
         legend=False,
