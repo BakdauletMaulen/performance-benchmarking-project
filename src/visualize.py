@@ -20,9 +20,18 @@ METHOD_LABELS = {
 
 def generate_plots(summary_csv_path, raw_jsonl_path, output_dir):
 
+    # -----------------------------------
+    # LOAD DATA
+    # -----------------------------------
+
     summary = pd.read_csv(summary_csv_path)
 
-    raw = pd.read_json(raw_jsonl_path, lines=True)
+    # Read JSONL safely, ignoring empty lines
+    raw = pd.read_json(
+        raw_jsonl_path,
+        lines=True,
+        encoding="utf-8"
+    )
 
     # Keep only successful evaluation measurements
     raw = raw[
@@ -32,6 +41,41 @@ def generate_plots(summary_csv_path, raw_jsonl_path, output_dir):
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Check required columns
+    required_summary_columns = [
+        "method",
+        "latency_median_ms",
+        "median_ci_lower_ms",
+        "median_ci_upper_ms"
+    ]
+
+    required_raw_columns = [
+        "method",
+        "latency_ms",
+        "phase",
+        "success"
+    ]
+
+    missing_summary = [
+        col for col in required_summary_columns
+        if col not in summary.columns
+    ]
+
+    missing_raw = [
+        col for col in required_raw_columns
+        if col not in raw.columns
+    ]
+
+    if missing_summary:
+        raise ValueError(
+            f"Missing columns in summary CSV: {missing_summary}"
+        )
+
+    if missing_raw:
+        raise ValueError(
+            f"Missing columns in raw JSONL: {missing_raw}"
+        )
 
     # Use readable method labels
     summary["method_label"] = summary["method"].map(
@@ -156,8 +200,19 @@ def generate_plots(summary_csv_path, raw_jsonl_path, output_dir):
     plt.show()
     plt.close(fig)
 
-    print("Both figures generated successfully.")
+    print("\nBoth figures generated successfully.")
     print(f"Figures saved to: {output_dir}")
+
+    print("\nData used for visualization:")
+    print(summary[[
+        "method",
+        "latency_median_ms",
+        "median_ci_lower_ms",
+        "median_ci_upper_ms"
+    ]].to_string(index=False))
+
+    print("\nEvaluation observations:")
+    print(raw.groupby("method")["latency_ms"].count())
 
 
 if __name__ == "__main__":
