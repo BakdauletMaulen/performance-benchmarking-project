@@ -4,6 +4,7 @@
 
 - **Project Title:** Performance Benchmarking of Data Processing Algorithms
 - **Author:** Bakdaulet Maulen
+- **Institution:** Narxoz University
 - **Repository:** https://github.com/BakdauletMaulen/performance-benchmarking-project
 
 ## Abstract
@@ -12,7 +13,7 @@ This project presents an empirical benchmarking framework for comparing two Pand
 
 A synthetic dataset containing 10,000 transaction records was generated using a reproducible Python script. Both methods were tested using 100 evaluation runs, with 5 warm-up runs per method.
 
-The results show that the optimized method achieved approximately 1.41x speedup and reduced median latency by 29.2% compared with the baseline method.
+The results show that the optimized method achieved approximately **1.29x speedup** and reduced median latency by **22.4%** compared with the baseline method. The optimized implementation also demonstrated higher measured throughput, while both methods maintained a 0% observed error rate.
 
 ## Research Question
 
@@ -90,6 +91,7 @@ The dataset is generated locally using `src/generate_dataset.py`. This makes the
 | Evaluation measurements | 200 |
 | Baseline evaluations | 100 |
 | Optimized evaluations | 100 |
+| Warm-up runs per method | 5 |
 | Bootstrap iterations | 2,000 |
 | Confidence level | 95% |
 | Random seed | 42 |
@@ -99,7 +101,7 @@ Warm-up measurements are excluded from the final statistical analysis. Only succ
 ## Performance Metrics
 
 - **Latency (ms):** Time required to complete one benchmark execution.
-- **Throughput (RPS):** Number of dataset rows processed per second, based on the measured execution time.
+- **Throughput (RPS):** Throughput reported by the benchmark implementation.
 - **Memory Usage (MB):** Average peak memory usage during execution.
 - **Error Rate (%):** Percentage of failed benchmark executions.
 - **Speedup:** Ratio of baseline median latency to optimized median latency.
@@ -109,46 +111,48 @@ Warm-up measurements are excluded from the final statistical analysis. Only succ
 
 ### 1. Statistical Summary
 
-The following table presents the results from 200 successful evaluation measurements.
+The following table presents the results from 200 successful evaluation measurements, with 100 observations for each method.
 
 | Metric | Baseline Method | Optimized Method |
 |---|---:|---:|
 | Observations | 100 | 100 |
-| Mean Latency (ms) | 27.8077 | 14.0712 |
-| Median Latency (ms) | 19.2072 | 13.5916 |
-| Standard Deviation (ms) | 24.9983 | 2.8021 |
-| P95 Latency (ms) | 83.9661 | 18.0748 |
-| P99 Latency (ms) | 118.5105 | 25.5659 |
-| Throughput (RPS) | 482,709.1973 | 733,895.1429 |
-| Memory Usage (MB) | 0.4082 | 0.4097 |
+| Mean Latency (ms) | 2.6316 | 2.0823 |
+| Median Latency (ms) | 2.5710 | 1.9952 |
+| Standard Deviation (ms) | 0.3498 | 0.2565 |
+| P95 Latency (ms) | 3.2265 | 2.4361 |
+| P99 Latency (ms) | 3.7997 | 3.2609 |
+| Throughput (RPS) | 3,086.25 | 3,883.86 |
+| Memory Usage (MB) | 0.0148 | 0.0122 |
 | Error Rate (%) | 0.0 | 0.0 |
+
+The optimized method achieved lower mean and median execution latency than the baseline implementation. It also showed lower standard deviation, indicating more consistent execution times in the observed benchmark runs.
 
 ### 2. Latency Comparison and Confidence Interval
 
-The median latency was evaluated using bootstrap resampling with 2,000 iterations.
+The median latency was evaluated using bootstrap resampling with 2,000 iterations and a 95% confidence level.
 
 | Method | Median (ms) | 95% Confidence Interval |
 |---|---:|---:|
-| Baseline | 19.2072 | [17.9303, 20.7069] |
-| Optimized | 13.5916 | [13.2659, 13.8229] |
+| Baseline | 2.5710 | [2.4898, 2.6311] |
+| Optimized | 1.9952 | [1.9659, 2.0156] |
 
-**Latency Comparison Figure:**
+**Latency Comparison Figures:**
 
-- [Open Latency vs Load Plot (PNG)](reports/figures/fig1_latency_vs_load.png)
-- [Open Latency vs Load Plot (PDF)](reports/figures/fig1_latency_vs_load.pdf)
+- [Open Latency Comparison Plot (PNG)](reports/figures/fig1_latency_vs_load.png)
+- [Open Latency Comparison Plot (PDF)](reports/figures/fig1_latency_vs_load.pdf)
 
-The optimized method achieved a lower median execution latency than the baseline method.
+The optimized method achieved a lower median execution latency than the baseline method. The bootstrap confidence intervals also indicate a lower median latency for the optimized implementation in this experiment.
 
 ### 3. Latency Distribution
 
-The boxplot illustrates the distribution of execution latency across the successful evaluation measurements.
+The boxplot illustrates the distribution of execution latency across the 100 successful evaluation measurements for each method.
 
 **Latency Distribution Figures:**
 
 - [Open Latency Distribution Plot (PNG)](reports/figures/fig2_distribution_boxplot.png)
 - [Open Latency Distribution Plot (PDF)](reports/figures/fig2_distribution_boxplot.pdf)
 
-The optimized method demonstrates a lower median latency and a narrower distribution, indicating more consistent execution times in this experiment.
+The optimized method demonstrates a lower median latency and a narrower distribution, indicating more consistent execution times in the observed benchmark runs.
 
 ### 4. Performance Improvement
 
@@ -157,24 +161,24 @@ Speedup is calculated using median latency:
 ```text
 Speedup = Baseline Median Latency / Optimized Median Latency
 
-Speedup = 19.2072 / 13.5916
+Speedup = 2.5710 / 1.9952
 
-Speedup ≈ 1.4132 ≈ 1.41x
+Speedup ≈ 1.2886 ≈ 1.29x
 ```
 
-The optimized method achieved approximately **1.41x speedup**.
+The optimized method achieved approximately **1.29x speedup**.
 
 The median latency reduction is:
 
 ```text
-Reduction = ((19.2072 - 13.5916) / 19.2072) × 100
+Reduction = ((2.5710 - 1.9952) / 2.5710) × 100
 
-Reduction ≈ 29.2%
+Reduction ≈ 22.4%
 ```
 
-Throughput increased from approximately 482,709 to 733,895 RPS. Average memory usage remained nearly unchanged, while both methods recorded a 0% observed error rate.
+The measured throughput increased from approximately 3,086.25 to 3,883.86 RPS. Average memory usage was also slightly lower for the optimized method. Both methods recorded a 0% observed error rate.
 
-Throughput values represent the measured in-memory processing operation and should not be interpreted as production web-server request capacity.
+Throughput values represent the benchmark's measured in-memory processing operation and should not be interpreted as production web-server request capacity.
 
 ### 5. Research Conclusion
 
@@ -182,10 +186,10 @@ The experimental results indicate that the optimized Pandas aggregation method o
 
 The optimized method demonstrated:
 
-- Approximately 1.41x speedup.
-- 29.2% lower median latency.
+- Approximately 1.29x speedup.
+- 22.4% lower median latency.
 - Higher measured throughput.
-- Similar average memory usage.
+- Slightly lower average memory usage.
 - A 0% observed error rate.
 
 These findings support the effectiveness of combining aggregation operations using Pandas `.agg()` for this particular dataset and experimental environment.
@@ -197,7 +201,8 @@ The experiment has several limitations:
 - The dataset is synthetic rather than collected from a real production system.
 - Results may vary depending on hardware and software environments.
 - The experiment focuses on one dataset size and one aggregation task.
-- Memory usage differences between the methods were very small.
+- The findings may not generalize to all Pandas workloads.
+- Memory usage differences between the methods were relatively small.
 
 Future research could evaluate larger datasets, additional aggregation methods, and different hardware configurations.
 
